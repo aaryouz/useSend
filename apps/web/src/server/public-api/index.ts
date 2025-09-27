@@ -15,6 +15,9 @@ import deleteContact from "./api/contacts/delete-contact";
 import verifyDomain from "./api/domains/verify-domain";
 import getDomain from "./api/domains/get-domain";
 import sendBatch from "./api/emails/batch-email";
+import createForwarding from "./api/email-forwarding/create-forwarding";
+import listForwarding from "./api/email-forwarding/list-forwarding";
+import inboundWebhook from "./api/inbound/webhook";
 
 export const app = getApp();
 
@@ -39,5 +42,12 @@ getContact(app);
 getContacts(app);
 upsertContact(app);
 deleteContact(app);
+
+/**Email Forwarding APIs */
+createForwarding(app);
+listForwarding(app);
+
+/**Inbound webhook */
+inboundWebhook(app);
 
 export default app;

@@ -27,7 +27,8 @@ export function getApp() {
     if (
       c.req.path.startsWith("/api/v1/doc") ||
       c.req.path.startsWith("/api/v1/ui") ||
-      c.req.path === "/api/health"
+      c.req.path === "/api/health" ||
+      c.req.path === "/api/v1/inbound/webhook"
     ) {
       return next();
     }
