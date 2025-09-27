@@ -122,6 +122,7 @@ model Team {
   subscription     Subscription[]
   invites          TeamInvite[]
   suppressionList  SuppressionList[]
+  emailForwardings EmailForwarding[]
 }
 
 model TeamInvite {
@@ -421,4 +422,65 @@ model SuppressionList {
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   @@unique([teamId, email])
+}
+
+enum InboundEmailStatus {
+  RECEIVED
+  PROCESSING
+  WEBHOOK_PENDING
+  DELIVERED
+  FAILED
+}
+
+model EmailForwarding {
+  id              String   @id @default(cuid())
+  teamId          Int
+  name            String
+  sourceEmail     String
+  forwardToEmail  String   @unique
+  webhookUrl      String
+  isActive        Boolean  @default(true)
+  webhookSecret   String?
+  retryAttempts   Int      @default(3)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  team            Team           @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  inboundEmails   InboundEmail[]
+
+  @@unique([teamId, sourceEmail])
+}
+
+model InboundEmail {
+  id                String             @id @default(cuid())
+  forwardingId      String
+  messageId         String             @unique
+  from              String
+  to                String[]
+  cc                String[]
+  bcc               String[]
+  subject           String
+  textContent       String?
+  htmlContent       String?
+  status            InboundEmailStatus @default(RECEIVED)
+  webhookAttempts   Int                @default(0)
+  webhookDelivered  Boolean            @default(false)
+  lastWebhookError  String?
+  receivedAt        DateTime           @default(now())
+  processedAt       DateTime?
+
+  forwarding        EmailForwarding    @relation(fields: [forwardingId], references: [id], onDelete: Cascade)
+  webhookLogs       WebhookLog[]
+}
+
+model WebhookLog {
+  id              String       @id @default(cuid())
+  inboundEmailId  String
+  attempt         Int
+  httpStatus      Int?
+  responseBody    String?
+  errorMessage    String?
+  deliveredAt     DateTime     @default(now())
+
+  inboundEmail    InboundEmail @relation(fields: [inboundEmailId], references: [id], onDelete: Cascade)
 }
