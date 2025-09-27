@@ -90,7 +90,7 @@ function inboundWebhook(app: PublicAPIApp) {
           emailData
         );
 
-        if (result) {
+        if (result && typeof result === 'object' && 'inboundEmail' in result) {
           const { inboundEmail, webhookPayload, forwarding } = result;
 
           // Deliver webhook asynchronously
